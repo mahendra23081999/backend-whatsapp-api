@@ -64,6 +64,15 @@ const io = new Server(httpServer, {
     credentials: true,
   },
   path: '/socket.io',
+  // Detect dead connections quickly so clients reconnect instead of silently missing messages
+  pingInterval: 20000,
+  pingTimeout: 20000,
+  // Replay events (incoming WhatsApp / Facebook / Instagram / Telegram messages) that were
+  // broadcast while a client was briefly disconnected, so the inbox stays in sync.
+  connectionStateRecovery: {
+    maxDisconnectionDuration: 2 * 60 * 1000,
+    skipMiddlewares: true,
+  },
 });
 
 app.set('io', io);

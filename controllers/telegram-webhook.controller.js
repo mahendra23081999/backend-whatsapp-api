@@ -139,7 +139,9 @@ export const handleTelegramWebhook = async (req, res) => {
                             user_id: outboundMessage.user_id?.toString(),
                             contact_id: contact._id.toString(),
                             platform: 'telegram',
-                            provider: 'telegram'
+                            provider: 'telegram',
+                            // Channel id the frontend uses for this bot (see getUserPhoneNumbers)
+                            whatsapp_phone_number_id: bot._id.toString()
                         };
                         io.emit('whatsapp:message', formattedMessage);
                     }
@@ -235,7 +237,9 @@ export const handleTelegramWebhook = async (req, res) => {
                 user_id: newMessage.user_id?.toString(),
                 contact_id: contact._id.toString(),
                 platform: 'telegram',
-                provider: 'telegram'
+                provider: 'telegram',
+                // Channel id the frontend uses for this bot (see getUserPhoneNumbers)
+                whatsapp_phone_number_id: bot._id.toString()
             };
             io.emit('whatsapp:message', formattedMessage);
         }
