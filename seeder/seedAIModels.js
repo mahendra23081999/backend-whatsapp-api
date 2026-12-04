@@ -20,9 +20,10 @@ async function seedAIModels() {
       },
       {
         name: 'google-gemini-1.5-pro',
-        display_name: 'Google Gemini 1.5 Pro',
+        display_name: 'Google Gemini 3.5 Flash Lite',
         provider: 'google',
-        model_id: 'gemini-2.5-flash-lite',
+        // gemini-2.5-* is retired by Google ("no longer available to new users")
+        model_id: 'gemini-3.5-flash-lite',
         api_endpoint: 'https://generativelanguage.googleapis.com/v1',
         request_format: 'google',
         status: 'active',

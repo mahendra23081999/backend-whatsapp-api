@@ -393,7 +393,15 @@ export const sendAutomatedReply = async (params) => {
             const chatbot = await Chatbot.findById(replyId).populate('ai_model');
 
             if (chatbot) {
-                const aiResponse = await callAIModel(userId, chatbot.ai_model, chatbot.api_key, `${chatbot.system_prompt}\n\nCustomer: ${incomingText}`);
+                let aiResponse;
+                try {
+                    aiResponse = await callAIModel(userId, chatbot.ai_model, chatbot.api_key, `${chatbot.system_prompt}\n\nCustomer: ${incomingText}`);
+                } catch (aiErr) {
+                    // e.g. provider retired the model, invalid/expired API key, quota exceeded.
+                    // Don't leave the customer without any reply — send a polite fallback instead.
+                    console.error(`[Chatbot] AI call failed for chatbot "${chatbot.name}" (${chatbot._id}), model "${chatbot.ai_model?.model_id}": ${aiErr.message}`);
+                    aiResponse = "Thanks for your message! Our team will get back to you shortly.";
+                }
                 console.log("airesponse", aiResponse);
                 if (isOmnichannel) {
                     await sendOmnichannelMessageHelper({
