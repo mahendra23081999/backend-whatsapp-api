@@ -25,7 +25,6 @@ const {
     WhatsappWaba
 } = db;
 
-
 export const isWithinWorkingHours = async (wabaId) => {
     try {
         const workingHours = await WorkingHours.findOne({ waba_id: wabaId });
@@ -402,6 +401,12 @@ export const sendAutomatedReply = async (params) => {
                     console.error(`[Chatbot] AI call failed for chatbot "${chatbot.name}" (${chatbot._id}), model "${chatbot.ai_model?.model_id}": ${aiErr.message}`);
                     aiResponse = "Thanks for your message! Our team will get back to you shortly.";
                 }
+                // AI models answer in Markdown; convert to WhatsApp/Telegram-style formatting
+                aiResponse = String(aiResponse)
+                    .replace(/\*\*(.+?)\*\*/g, '*$1*')       // **bold** -> *bold*
+                    .replace(/^#{1,6}\s+(.+)$/gm, '*$1*')     // # Heading -> *Heading*
+                    .replace(/^\s*[-*]\s+/gm, '• ')           // - item -> • item
+                    .trim();
                 console.log("airesponse", aiResponse);
                 if (isOmnichannel) {
                     await sendOmnichannelMessageHelper({

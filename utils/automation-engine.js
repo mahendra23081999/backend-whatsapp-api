@@ -3159,8 +3159,40 @@ class AutomationEngine {
   }
 
 
+  // True when an AI chatbot is currently assigned (and not expired) to this conversation
+  async hasActiveChatbotSession(eventData) {
+    const { senderNumber, recipientNumber, whatsappPhoneNumberId } = eventData || {};
+    if (!senderNumber) return false;
+    try {
+      const query = {
+        sender_number: String(senderNumber),
+        status: 'assigned',
+        chatbot_id: { $ne: null },
+        $or: [{ chatbot_expires_at: null }, { chatbot_expires_at: { $gt: new Date() } }]
+      };
+      if (whatsappPhoneNumberId) {
+        query.whatsapp_phone_number_id = String(whatsappPhoneNumberId);
+      } else if (recipientNumber) {
+        query.receiver_number = String(recipientNumber);
+      }
+      return !!(await ChatAssignment.exists(query));
+    } catch (err) {
+      console.error('[AutomationEngine] Chatbot session check failed:', err.message);
+      return false;
+    }
+  }
+
   async triggerEvent(eventType, eventData) {
     console.log('Triggering event:', eventType, 'with data:', eventData);
+
+    // While an AI chatbot owns the conversation, only the AI should answer — don't fire
+    // keyword automations too (avoids double replies). Button clicks (interactive_id) still
+    // reach their flow so an in-progress flow can finish.
+    if (eventType === 'message_received' && !eventData?.interactive_id && await this.hasActiveChatbotSession(eventData)) {
+      console.log(`[AutomationEngine] Skipping automations for ${eventData.senderNumber}: AI chatbot session is active`);
+      return;
+    }
+
     const handler = this.eventListeners.get(eventType);
     if (handler) {
       console.log('Found handler for event:', eventType);
