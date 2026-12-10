@@ -237,6 +237,10 @@ const settingSchema = new mongoose.Schema({
     type: String,
     default: null
   },
+  facebook_configuration_id: {
+    type: String,
+    default: null
+  },
 
   ig_app_id: { type: String, required: false },
   ig_app_secret: { type: String, required: false },
@@ -321,6 +325,10 @@ const settingSchema = new mongoose.Schema({
     default: false
   },
   show_whatsapp_config: {
+    type: Boolean,
+    default: true
+  },
+  show_instagram_config: {
     type: Boolean,
     default: true
   },
